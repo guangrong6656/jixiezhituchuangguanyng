@@ -1,4 +1,5 @@
 import { appendMentalMonitorRecord, getDataSnapshot, updateEvaluationWorkRecord, updateReviewLogRecord } from "../data/repositories";
+import { maskDisplayName } from "./platform-guard";
 
 import { getTeacherReviewQueue } from "./review";
 
@@ -65,7 +66,7 @@ export function getObservationSummary(classId: string): ObservationSummary {
     prefillCoverageRate: students.length === 0 ? 0 : 0.75,
     observationItems: students.map((student, index) => ({
       userId: student.id,
-      studentName: student.username,
+      studentName: maskDisplayName(student.username),
       prefilledTags: index % 2 === 0 ? ["专注", "跟进绘图"] : ["观察中", "需要提醒"],
       suggestedNote: index % 2 === 0 ? "系统检测到其连续完成关键步骤，可优先记录正向参与。" : "系统检测到其停留时间偏长，建议关注情绪和求助信号。",
       quickKeys: ["E", "P", "I"]
@@ -112,7 +113,7 @@ export function getTeacherReviewWorkspace(sessionUser: SessionUser): TeacherRevi
       .filter((item) => item.findings.some((finding) => finding.category === "projection" || finding.category === "line_style"))
       .map((item) => ({
         reviewId: item.id,
-        studentName: item.studentName,
+        studentName: maskDisplayName(item.studentName),
         matchedConfidence: 0.82,
         message: "检测到与上一题相似的扣分模式，建议优先复用投影关系和线型修正建议。"
       }))

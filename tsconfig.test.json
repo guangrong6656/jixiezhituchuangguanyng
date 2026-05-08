@@ -24,7 +24,9 @@
     "src/lib/services/emotion-support.ts",
     "src/lib/services/group-evaluation.ts",
     "src/lib/services/mental-health.ts",
+    "src/lib/services/platform-guard.ts",
     "src/lib/services/review.ts",
+    "src/lib/services/teacher-admin.ts",
     "src/lib/services/teacher-workbench.ts",
     "src/lib/services/teacher-portrait.ts",
     "src/lib/services/*.test.ts"

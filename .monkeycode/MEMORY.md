@@ -241,3 +241,62 @@ Agent 在任务执行过程中发现的条目应遵循以下格式：
 - Instructions:
   - 心理预警测试当前放在 `src/lib/services/mental-health.test.ts`，至少覆盖高风险学生进入重点关注名单、教师班级隔离、干预记录写入和脱敏趋势视图输出。
   - 涉及心理权限的测试应显式校验异常抛出路径，避免出现只比较传入会话字段导致的伪隔离通过。
+
+[任务 11 教师资源后台骨架摘要]
+- Date: 2026-05-08
+- Context: Agent 在实现班级管理、课程配置、模型库与预习管理后台时发现
+- Category: 代码结构
+- Instructions:
+  - 教师资源后台主聚合当前集中在 `src/lib/services/teacher-admin.ts`，统一负责学生文本导入、分组与组长设置、关卡模板保存、动态及格线更新、模型元数据录入和预习资源管理。
+  - 任务 11 当前采用“半真实实现”：Excel 导入先用 CSV/制表符文本近似导入校验，模型/视频仅保存元数据和格式，不接真实文件存储与解析链路。
+  - 班级后台相关页面应继续只消费聚合服务，不在页面内直接拼接仓储字段或重复实现权限判断。
+
+[任务 11.1 教师资源测试约定摘要]
+- Date: 2026-05-08
+- Context: Agent 在为资源管理与配置保存逻辑补测试时发现
+- Category: 测试方法
+- Instructions:
+  - 教师资源后台测试当前放在 `src/lib/services/teacher-admin.test.ts`，至少覆盖导入校验、组长设置、模板保存、动态及格线范围校验、模型分类聚合和预习题选项数校验。
+  - 配置类测试要同时覆盖成功写入与非法输入抛错路径，避免只有 happy path 导致后台配置页失去约束。
+
+[任务 12 画像链路聚合摘要]
+- Date: 2026-05-08
+- Context: Agent 在完善学生画像生成、查询与班级画像概览时发现
+- Category: 代码结构
+- Instructions:
+  - 画像主链路当前集中在 `src/lib/services/teacher-portrait.ts`，统一负责画像摘要收集、四类触发生成、失败触发记录、班级概览聚合和教师班级范围校验。
+  - 班级画像概览已从教师大屏聚合中解耦，`/api/teacher/portrait/class_overview` 直接走画像服务，避免把画像统计和大屏展示逻辑绑死在一起。
+  - 失败触发场景当前通过 `createStudentPortrait` 的 `triggerStatus`、`triggerErrorMessage`、`retryContext` 记录，不在失败时落画像正文。
+
+[任务 12.1 画像测试约定摘要]
+- Date: 2026-05-08
+- Context: Agent 在为画像生成链路和班级概览统计补测试时发现
+- Category: 测试方法
+- Instructions:
+  - 画像测试当前放在 `src/lib/services/teacher-portrait.test.ts`，至少覆盖四类触发时机、失败触发记录、班级概览聚合和教师跨班访问拒绝。
+  - 失败写库类测试需要同时验证触发记录被保留且最新画像未被错误覆盖，避免失败路径污染学生可见画像数据。
+
+[任务 13 平台合规收口摘要]
+- Date: 2026-05-08
+- Context: Agent 在完成安全、性能、兼容性与发布前收口时发现
+- Category: 代码结构
+- Instructions:
+  - 平台级安全与合规约束当前集中在 `src/lib/services/platform-guard.ts`，统一负责性能预算、浏览器/网络兼容范围、姓名脱敏、输入文本校验、远程资源 HTTPS 校验和上传元数据校验。
+  - 业务层应尽量复用统一校验工具，再在需要时补充领域专属错误文案，避免破坏已有用户提示契约。
+  - 教师端涉及 AI 预填、XAI、AI 草稿或教学建议的页面需要显式展示 `AI 生成内容` 标识，离线场景继续复用统一的 `离线辅助模式` 文案。
+
+[任务 13.1 平台合规测试约定摘要]
+- Date: 2026-05-08
+- Context: Agent 在为性能预算和安全校验补测试时发现
+- Category: 测试方法
+- Instructions:
+  - 平台合规测试当前放在 `src/lib/services/platform-guard.test.ts`，至少覆盖性能预算、浏览器兼容目标、AI 标识文案、姓名脱敏、HTTPS 地址校验和上传元数据校验。
+  - 引入统一校验层后，回归测试必须额外检查旧业务错误文案是否仍然保留，避免通用错误替换掉原有需求文案。
+
+[最终检查点执行约定]
+- Date: 2026-05-08
+- Context: Agent 在完成机械制图闯关营任务 14 收口时发现
+- Category: 测试方法
+- Instructions:
+  - 当前项目的最终检查点以 `npm test`、`npm run lint`、`npm run build` 三个命令全部通过为完成标准。
+  - `tasklist.md` 中的阶段性任务只有在三项验证全部通过后才标记为完成，避免仅测试通过但构建或静态检查失败的假收口。

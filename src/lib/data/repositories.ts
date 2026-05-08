@@ -5,11 +5,17 @@ import {
   mockEvaluationDimensions,
   mockEvaluationScores,
   mockEvaluationWorks,
+  mockGroups,
+  mockLevelConfigs,
   mockMentalInterventionRecords,
   mockMentalMonitorRecords,
+  mockModelLibraryRecords,
+  mockPreLessonQuestions,
+  mockPreLessonVideos,
   mockPortraits,
   mockProgressRecords,
   mockReviewLogs,
+  mockStudentImports,
   mockUsers
 } from "./mock-data";
 import type {
@@ -18,9 +24,15 @@ import type {
   CreatePortraitInput,
   FallbackConfigKey,
   FallbackConfigMap,
+  GroupRecord,
+  LevelConfigRecord,
+  ModelLibraryRecord,
   PortraitTriggerRecord,
+  PreLessonQuestionRecord,
+  PreLessonVideoRecord,
   ReviewLogRecord,
   MentalInterventionRecord,
+  StudentImportRecord,
   StudentPortraitRecord,
   UserRecord
 } from "../domain/types";
@@ -60,6 +72,12 @@ type DataSnapshot = {
   evaluationDimensions: typeof mockEvaluationDimensions;
   evaluationWorks: typeof mockEvaluationWorks;
   evaluationScores: typeof mockEvaluationScores;
+  studentImports: typeof mockStudentImports;
+  groups: typeof mockGroups;
+  levelConfigs: typeof mockLevelConfigs;
+  modelLibrary: typeof mockModelLibraryRecords;
+  preLessonVideos: typeof mockPreLessonVideos;
+  preLessonQuestions: typeof mockPreLessonQuestions;
 };
 
 const snapshot: DataSnapshot = {
@@ -74,7 +92,13 @@ const snapshot: DataSnapshot = {
   evaluationActivities: structuredClone(mockEvaluationActivities),
   evaluationDimensions: structuredClone(mockEvaluationDimensions),
   evaluationWorks: structuredClone(mockEvaluationWorks),
-  evaluationScores: structuredClone(mockEvaluationScores)
+  evaluationScores: structuredClone(mockEvaluationScores),
+  studentImports: structuredClone(mockStudentImports),
+  groups: structuredClone(mockGroups),
+  levelConfigs: structuredClone(mockLevelConfigs),
+  modelLibrary: structuredClone(mockModelLibraryRecords),
+  preLessonVideos: structuredClone(mockPreLessonVideos),
+  preLessonQuestions: structuredClone(mockPreLessonQuestions)
 };
 
 export function resetDataSnapshot() {
@@ -90,6 +114,12 @@ export function resetDataSnapshot() {
   snapshot.evaluationDimensions = structuredClone(mockEvaluationDimensions);
   snapshot.evaluationWorks = structuredClone(mockEvaluationWorks);
   snapshot.evaluationScores = structuredClone(mockEvaluationScores);
+  snapshot.studentImports = structuredClone(mockStudentImports);
+  snapshot.groups = structuredClone(mockGroups);
+  snapshot.levelConfigs = structuredClone(mockLevelConfigs);
+  snapshot.modelLibrary = structuredClone(mockModelLibraryRecords);
+  snapshot.preLessonVideos = structuredClone(mockPreLessonVideos);
+  snapshot.preLessonQuestions = structuredClone(mockPreLessonQuestions);
 }
 
 export function getFallbackConfig<K extends FallbackConfigKey>(key: K): ConfigReadResult<K> {
@@ -164,6 +194,54 @@ export function appendMentalInterventionRecord(record: MentalInterventionRecord)
   snapshot.mentalInterventions.push(record);
 }
 
+export function appendStudentImportRecord(record: StudentImportRecord) {
+  snapshot.studentImports.push(record);
+}
+
+export function appendGroupRecord(record: GroupRecord) {
+  snapshot.groups.push(record);
+}
+
+export function updateGroupRecord(groupId: string, patch: Partial<GroupRecord>) {
+  const group = snapshot.groups.find((item) => item.id === groupId);
+
+  if (!group) {
+    return null;
+  }
+
+  Object.assign(group, patch);
+
+  return group;
+}
+
+export function appendLevelConfigRecord(record: LevelConfigRecord) {
+  snapshot.levelConfigs.push(record);
+}
+
+export function updateLevelConfigRecord(configId: string, patch: Partial<LevelConfigRecord>) {
+  const config = snapshot.levelConfigs.find((item) => item.id === configId);
+
+  if (!config) {
+    return null;
+  }
+
+  Object.assign(config, patch);
+
+  return config;
+}
+
+export function appendModelLibraryRecord(record: ModelLibraryRecord) {
+  snapshot.modelLibrary.push(record);
+}
+
+export function appendPreLessonVideoRecord(record: PreLessonVideoRecord) {
+  snapshot.preLessonVideos.push(record);
+}
+
+export function appendPreLessonQuestionRecord(record: PreLessonQuestionRecord) {
+  snapshot.preLessonQuestions.push(record);
+}
+
 export function getStudentsByClassId(classId: string) {
   return snapshot.users.filter((user) => user.classId === classId && user.role !== "teacher");
 }
@@ -195,12 +273,17 @@ export function createStudentPortrait(input: CreatePortraitInput) {
     id: `trigger-${snapshot.portraitTriggers.length + 1}`,
     userId: input.userId,
     triggerType: input.triggerType,
-    status: "succeeded",
+    status: input.triggerStatus ?? "succeeded",
     levelId: input.levelId,
+    errorMessage: input.triggerErrorMessage,
+    retryContext: input.retryContext,
     createdAt: generatedAt
   };
 
-  snapshot.studentPortraits.push(portrait);
+  if (triggerRecord.status === "succeeded") {
+    snapshot.studentPortraits.push(portrait);
+  }
+
   snapshot.portraitTriggers.push(triggerRecord);
 
   return {

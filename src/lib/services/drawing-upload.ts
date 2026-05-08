@@ -1,4 +1,5 @@
 import { getDefaultDrawingMetrics, evaluateDrawingQuality } from "./drawing-precheck";
+import { validateUploadMetadata } from "./platform-guard";
 import { enhanceDrawingPreview } from "./drawing-enhancement";
 import type { DrawingUploadRecord } from "../domain/types";
 
@@ -10,9 +11,13 @@ export function validateDrawingUpload(file: { name: string; type: string; size: 
     throw new Error("仅支持 JPG、PNG、WebP 格式的图纸上传");
   }
 
-  if (file.size > maxUploadSize) {
-    throw new Error("上传文件大小不能超过 8MB");
-  }
+  validateUploadMetadata({
+    fileName: file.name,
+    mimeType: file.type,
+    size: file.size,
+    maxSize: maxUploadSize,
+    allowedMimeTypes
+  });
 }
 
 export function createDrawingUploadRecord(input: {

@@ -8,7 +8,13 @@ import type {
   ProgressRecord,
   ReviewLogRecord,
   StudentPortraitRecord,
-  UserRecord
+  UserRecord,
+  StudentImportRecord,
+  GroupRecord,
+  LevelConfigRecord,
+  ModelLibraryRecord,
+  PreLessonVideoRecord,
+  PreLessonQuestionRecord
 } from "../domain/types";
 
 export const mockUsers: UserRecord[] = [
@@ -325,5 +331,140 @@ export const mockEvaluationScores: GroupEvaluationScoreRecord[] = [
     totalScore: 88,
     comment: "版面干净，结构表达比较稳定。",
     anonymous: true
+  }
+];
+
+export const mockStudentImports: StudentImportRecord[] = [
+  {
+    id: "import-1",
+    classId: "class-2401",
+    studentNo: "240101",
+    username: "李同学",
+    password: "123456",
+    status: "imported",
+    createdAt: "2026-05-07T08:00:00.000Z"
+  },
+  {
+    id: "import-2",
+    classId: "class-2401",
+    studentNo: "240102",
+    username: "周同学",
+    password: "123456",
+    status: "imported",
+    createdAt: "2026-05-07T08:01:00.000Z"
+  }
+];
+
+export const mockGroups: GroupRecord[] = [
+  {
+    id: "group-a",
+    classId: "class-2401",
+    groupName: "A组",
+    leaderId: "leader-demo",
+    memberIds: ["student-demo", "leader-demo"],
+    createdAt: "2026-05-07T08:10:00.000Z"
+  },
+  {
+    id: "group-b",
+    classId: "class-2401",
+    groupName: "B组",
+    memberIds: ["student-peer-1"],
+    createdAt: "2026-05-07T08:10:00.000Z"
+  },
+  {
+    id: "group-c",
+    classId: "class-2401",
+    groupName: "C组",
+    memberIds: ["student-peer-2"],
+    createdAt: "2026-05-07T08:10:00.000Z"
+  }
+];
+
+export const mockLevelConfigs: LevelConfigRecord[] = [
+  {
+    id: "level-config-1",
+    levelId: "level-1",
+    version: "基础版",
+    passingScore: 60,
+    timeLimit: 20,
+    maxAttempts: 0,
+    config: { focus: "三视图基础识别" },
+    isActive: true,
+    createdAt: "2026-05-07T09:00:00.000Z"
+  },
+  {
+    id: "level-config-2",
+    levelId: "level-2",
+    version: "进阶版",
+    passingScore: 65,
+    timeLimit: 25,
+    maxAttempts: 0,
+    config: { focus: "支承板结构表达" },
+    isActive: true,
+    createdAt: "2026-05-07T09:10:00.000Z"
+  }
+];
+
+export const mockModelLibraryRecords: ModelLibraryRecord[] = [
+  {
+    id: "model-1",
+    classId: "class-2401",
+    name: "支承板组合体",
+    format: "glb",
+    url: "https://example.com/models/support-plate.glb",
+    thumbnailUrl: "https://example.com/models/support-plate.png",
+    category: "组合体",
+    tags: ["支承板", "三视图"],
+    uploadedBy: "teacher-demo",
+    createdAt: "2026-05-07T10:00:00.000Z"
+  },
+  {
+    id: "model-2",
+    classId: "class-2401",
+    name: "底座训练模型",
+    format: "obj",
+    url: "https://example.com/models/base.obj",
+    category: "零件体",
+    tags: ["底座", "投影"],
+    uploadedBy: "teacher-demo",
+    createdAt: "2026-05-07T10:20:00.000Z"
+  }
+];
+
+export const mockPreLessonVideos: PreLessonVideoRecord[] = [
+  {
+    id: "preview-video-1",
+    classId: "class-2401",
+    title: "三视图入门微课",
+    url: "https://example.com/videos/lesson-1.mp4",
+    duration: 480,
+    order: 1,
+    isActive: true,
+    createdAt: "2026-05-07T07:30:00.000Z"
+  }
+];
+
+export const mockPreLessonQuestions: PreLessonQuestionRecord[] = [
+  {
+    id: "preview-question-1",
+    classId: "class-2401",
+    question: "主视图主要用于表达物体的哪一部分信息？",
+    options: ["高度和宽度", "深度和宽度", "厚度和材质", "颜色和工艺"],
+    correctAnswer: 0,
+    explanation: "主视图通常优先表达物体最主要的形状特征。",
+    aiGenerated: false,
+    isActive: true,
+    createdAt: "2026-05-07T07:40:00.000Z"
+  },
+  {
+    id: "preview-question-2",
+    classId: "class-2401",
+    question: "如果侧视图线型混乱，优先检查哪一项？",
+    options: ["标题栏颜色", "虚线与可见轮廓线使用", "纸张大小", "模型材质"],
+    correctAnswer: 1,
+    explanation: "线型规范是机械制图最基础的检查项之一。",
+    aiGenerated: true,
+    isActive: false,
+    createdAt: "2026-05-07T07:45:00.000Z"
   }
 ];

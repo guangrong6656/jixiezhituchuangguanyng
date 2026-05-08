@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSessionUser } from "@/lib/auth/session";
-import { getTeacherDashboardSummary } from "@/lib/services/teacher-dashboard";
+import { getTeacherClassPortraitOverview } from "@/lib/services/teacher-portrait";
 
 export async function GET(request: NextRequest) {
   const sessionUser = getSessionUser(request);
@@ -20,7 +20,5 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "禁止访问非本人班级画像数据" }, { status: 403 });
   }
 
-  const summary = getTeacherDashboardSummary(sessionUser.classId);
-
-  return NextResponse.json(summary.overview);
+  return NextResponse.json(getTeacherClassPortraitOverview(sessionUser, requestedClassId ?? sessionUser.classId));
 }
