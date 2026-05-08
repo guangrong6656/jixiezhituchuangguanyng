@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "outDir": ".test-dist",
+    "rootDir": "src",
+    "types": ["node"]
+  },
+  "include": [
+    "src/lib/config/**/*.ts",
+    "src/lib/data/**/*.ts",
+    "src/lib/domain/**/*.ts",
+    "src/lib/services/challenge.ts",
+    "src/lib/services/challenge-reflection.ts",
+    "src/lib/services/config.ts",
+    "src/lib/services/drawing-enhancement.ts",
+    "src/lib/services/drawing-precheck.ts",
+    "src/lib/services/drawing-upload.ts",
+    "src/lib/services/agent-review.ts",
+    "src/lib/services/emotion-support.ts",
+    "src/lib/services/group-evaluation.ts",
+    "src/lib/services/mental-health.ts",
+    "src/lib/services/platform-guard.ts",
+    "src/lib/services/review.ts",
+    "src/lib/services/teacher-admin.ts",
+    "src/lib/services/teacher-workbench.ts",
+    "src/lib/services/teacher-portrait.ts",
+    "src/lib/services/*.test.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "src/**/*.tsx"
+  ]
+}
