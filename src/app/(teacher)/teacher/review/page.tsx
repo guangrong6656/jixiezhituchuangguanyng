@@ -1,4 +1,5 @@
 import { PageFrame } from "@/components/shell/page-frame";
+import { AIBadge } from "@/components/shell/ai-badge";
 import { getTeacherReviewWorkspace } from "@/lib/services/teacher-workbench";
 
 export default function ReviewPage() {
@@ -14,6 +15,9 @@ export default function ReviewPage() {
         </div>
         <div className="rounded-3xl border border-border bg-white p-6 shadow-soft">
           <h2 className="text-lg font-semibold text-foreground">快速修正推荐</h2>
+          <div className="mt-2">
+            <AIBadge />
+          </div>
           <div className="mt-2 space-y-2 text-sm leading-6 text-muted-foreground">
             {workspace.quickFixRecommendations.map((item) => (
               <div key={item.reviewId} className="rounded-2xl bg-slate-50 p-3">
@@ -50,6 +54,9 @@ export default function ReviewPage() {
               </div>
               <div className="rounded-2xl bg-slate-50 p-4 text-sm leading-6 text-muted-foreground">
                 <p className="font-medium text-foreground">XAI 判定依据</p>
+                <div className="mt-2">
+                  <AIBadge />
+                </div>
                 <div className="mt-2 space-y-2">
                   {item.xaiRationales.map((rationale) => (
                     <p key={rationale}>{rationale}</p>

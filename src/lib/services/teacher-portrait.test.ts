@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { getStudentsByClassId, resetDataSnapshot } from "../data/repositories";
-import { generateBatchTeacherPortrait, generateTeacherPortrait, queryTeacherPortrait } from "./teacher-portrait";
+import { getStudentPortraitByUserId, getStudentsByClassId, resetDataSnapshot } from "../data/repositories";
+import { buildClassPortraitOverview, generateBatchTeacherPortrait, generatePortraitForTrigger, generateTeacherPortrait, getTeacherClassPortraitOverview, queryTeacherPortrait } from "./teacher-portrait";
 
 type SessionUser = {
   id: string;
@@ -91,6 +91,66 @@ test("generateTeacherPortrait rejects cross class access", () => {
         studentUserId: "student-demo",
         triggerType: "teacher_manual"
       }),
+    /禁止访问非本人班级画像数据/
+  );
+});
+
+test("generatePortraitForTrigger supports all four trigger types", () => {
+  const triggerTypes = ["preview_completed", "level_completed", "homework_completed", "teacher_manual"] as const;
+
+  triggerTypes.forEach((triggerType) => {
+    const result = generatePortraitForTrigger(teacherSession, {
+      studentUserId: "student-demo",
+      triggerType,
+      levelId: triggerType === "level_completed" ? "level-2" : undefined
+    });
+
+    assert.equal(result.triggerRecord.triggerType, triggerType);
+  });
+});
+
+test("generatePortraitForTrigger writes failed trigger context when generation fails", () => {
+  const result = generatePortraitForTrigger(teacherSession, {
+    studentUserId: "student-demo",
+    triggerType: "homework_completed",
+    simulateFailure: true
+  });
+  const portraitResult = getStudentPortraitByUserId("student-demo");
+
+  assert.equal(result.triggerRecord.status, "failed");
+  assert.equal(result.triggerRecord.errorMessage, "画像生成写入失败");
+  assert.equal(typeof result.triggerRecord.retryContext, "string");
+  assert.notEqual(portraitResult.portrait?.id, result.portrait.id);
+});
+
+test("buildClassPortraitOverview returns class aggregates and focus student ids", () => {
+  generateTeacherPortrait(teacherSession, {
+    studentUserId: "leader-demo",
+    triggerType: "teacher_manual"
+  });
+
+  const overview = buildClassPortraitOverview("class-2401");
+
+  assert.equal(overview.classId, "class-2401");
+  assert.equal(overview.studentCount, getStudentsByClassId("class-2401").length);
+  assert.equal(Array.isArray(overview.focusStudentIds), true);
+  assert.equal(overview.coverageRate > 0, true);
+});
+
+test("getTeacherClassPortraitOverview enforces teacher class scope", () => {
+  const overview = getTeacherClassPortraitOverview(teacherSession, "class-2401");
+
+  assert.equal(overview.classId, "class-2401");
+  assert.throws(
+    () =>
+      getTeacherClassPortraitOverview(
+        {
+          id: "teacher-demo",
+          role: "teacher",
+          classId: "class-9999"
+        },
+        "class-2401"
+      ),
     /禁止访问非本人班级画像数据/
   );
 });

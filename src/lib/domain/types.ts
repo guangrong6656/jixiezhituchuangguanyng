@@ -234,6 +234,33 @@ export type CreatePortraitInput = {
   core: PortraitCore;
   extension?: PortraitExtension;
   source?: "agent" | "fallback";
+  triggerStatus?: TriggerStatus;
+  triggerErrorMessage?: string;
+  retryContext?: string;
+};
+
+export type PortraitSummaryContext = {
+  userId: string;
+  classId: string;
+  triggerType: PortraitTriggerType;
+  levelId?: string;
+  latestProgress?: {
+    levelId: string;
+    status: ProgressStatus;
+    score?: number;
+    attemptCount: number;
+  } | null;
+  latestMentalState?: {
+    emotionStatus: string;
+    confidenceLevel: number;
+    difficultyLevel: number;
+  } | null;
+  latestReview?: {
+    reviewStatus: ReviewWorkflowStatus;
+    score?: number;
+    confidenceLevel: number;
+    errors: string[];
+  } | null;
 };
 
 export type DrawingQualityMetrics = {
@@ -386,4 +413,97 @@ export type MentalAlertSummary = {
     }>;
     insight: string;
   }>;
+};
+
+export type StudentImportRecord = {
+  id: string;
+  classId: string;
+  studentNo: string;
+  username: string;
+  password: string;
+  status: "pending" | "imported" | "failed";
+  errorMessage?: string;
+  createdAt: string;
+};
+
+export type GroupRecord = {
+  id: string;
+  classId: string;
+  groupName: string;
+  leaderId?: string;
+  memberIds: string[];
+  createdAt: string;
+};
+
+export type LevelConfigRecord = {
+  id: string;
+  levelId: string;
+  version: string;
+  passingScore: number;
+  timeLimit?: number;
+  maxAttempts?: number;
+  config: Record<string, unknown>;
+  isActive: boolean;
+  createdAt: string;
+};
+
+export type ModelLibraryRecord = {
+  id: string;
+  classId: string;
+  name: string;
+  format: "step" | "glb" | "obj";
+  url: string;
+  thumbnailUrl?: string;
+  category: string;
+  tags: string[];
+  uploadedBy: string;
+  createdAt: string;
+};
+
+export type PreLessonVideoRecord = {
+  id: string;
+  classId: string;
+  title: string;
+  url: string;
+  duration: number;
+  order: number;
+  isActive: boolean;
+  createdAt: string;
+};
+
+export type PreLessonQuestionRecord = {
+  id: string;
+  classId: string;
+  question: string;
+  options: string[];
+  correctAnswer: number;
+  explanation?: string;
+  aiGenerated: boolean;
+  isActive: boolean;
+  createdAt: string;
+};
+
+export type ClassManagementSummary = {
+  classId: string;
+  importHistory: StudentImportRecord[];
+  groups: GroupRecord[];
+  students: UserRecord[];
+};
+
+export type CourseConfigSummary = {
+  activeConfigs: LevelConfigRecord[];
+  versionOptions: string[];
+};
+
+export type ModelLibrarySummary = {
+  classId: string;
+  models: ModelLibraryRecord[];
+  categories: string[];
+};
+
+export type PreviewManagementSummary = {
+  classId: string;
+  videos: PreLessonVideoRecord[];
+  questions: PreLessonQuestionRecord[];
+  aiDraftQuestions: PreLessonQuestionRecord[];
 };
